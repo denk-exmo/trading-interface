@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Drawing, DrawingTool } from '@/types/drawings';
+import type { Anchor, Drawing, DrawingTool } from '@/types/drawings';
 
 interface DrawingsState {
   activeTool: DrawingTool;
   pendingAnchors: { time: number; price: number }[];
   drawings: Record<string, Drawing[]>;
+  selectedId: string | null;
   magnet: boolean;
   lock: boolean;
   hidden: boolean;
@@ -17,6 +18,8 @@ interface DrawingsState {
   addDrawing: (symbol: string, d: Drawing) => void;
   removeDrawing: (symbol: string, id: string) => void;
   clearAll: (symbol: string) => void;
+  setSelected: (id: string | null) => void;
+  updateAnchors: (symbol: string, id: string, anchors: Anchor[]) => void;
   setMagnet: (b: boolean) => void;
   setLock: (b: boolean) => void;
   setHidden: (b: boolean) => void;
@@ -30,12 +33,13 @@ export const useDrawingsStore = create<DrawingsState>()(
       activeTool: 'cursor',
       pendingAnchors: [],
       drawings: {},
+      selectedId: null,
       magnet: false,
       lock: false,
       hidden: false,
       continuous: false,
       paletteOpen: false,
-      setTool: (t) => set({ activeTool: t, pendingAnchors: [] }),
+      setTool: (t) => set({ activeTool: t, pendingAnchors: [], selectedId: null }),
       pushAnchor: (a) => set((s) => ({ pendingAnchors: [...s.pendingAnchors, a] })),
       resetPending: () => set({ pendingAnchors: [] }),
       addDrawing: (symbol, d) =>
@@ -46,9 +50,18 @@ export const useDrawingsStore = create<DrawingsState>()(
       removeDrawing: (symbol, id) =>
         set((s) => ({
           drawings: { ...s.drawings, [symbol]: (s.drawings[symbol] ?? []).filter((d) => d.id !== id) },
+          selectedId: s.selectedId === id ? null : s.selectedId,
         })),
       clearAll: (symbol) =>
-        set((s) => ({ drawings: { ...s.drawings, [symbol]: [] } })),
+        set((s) => ({ drawings: { ...s.drawings, [symbol]: [] }, selectedId: null })),
+      setSelected: (id) => set({ selectedId: id }),
+      updateAnchors: (symbol, id, anchors) =>
+        set((s) => ({
+          drawings: {
+            ...s.drawings,
+            [symbol]: (s.drawings[symbol] ?? []).map((d) => (d.id === id ? { ...d, anchors } : d)),
+          },
+        })),
       setMagnet: (b) => set({ magnet: b }),
       setLock: (b) => set({ lock: b }),
       setHidden: (b) => set({ hidden: b }),

@@ -19,6 +19,7 @@ import { OHLCVReadout } from './OHLCVReadout';
 import { CountdownLabel } from './CountdownLabel';
 import { DrawingLayer } from './primitives/DrawingLayer';
 import { DrawingPalette } from './primitives/DrawingPalette';
+import { DrawingSelectionBar } from './primitives/DrawingSelectionBar';
 import { OrderOverlayLayer } from './OrderOverlayLayer';
 
 interface TradingChartProps {
@@ -300,6 +301,7 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
         getKlines={() => klinesRef.current}
       />
       <DrawingPalette />
+      <DrawingSelectionBar />
       <OrderOverlayLayer
         symbol={symbol}
         getChart={() => chartRef.current}

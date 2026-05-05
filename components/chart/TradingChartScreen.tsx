@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { ChartToolbar } from './ChartToolbar';
 import { TradingChart } from './TradingChart';
+import { DepthChart } from './DepthChart';
 import { IndicatorRibbon } from './IndicatorRibbon';
 import { OrderBookPanel } from '@/components/trade/OrderBookPanel';
 import { QuickTradeBar } from '@/components/trade/QuickTradeBar';
@@ -18,6 +19,7 @@ export function TradingChartScreen() {
   const symbol = usePrefsStore((s) => s.symbol);
   const interval = usePrefsStore((s) => s.interval);
   const quickTrade = usePrefsStore((s) => s.quickTrade);
+  const depthView = usePrefsStore((s) => s.depthOverlay);
   const active = useIndicatorsStore((s) => s.active);
   const [bottomTab, setBottomTab] = useState<'book' | 'trades'>('book');
 
@@ -34,9 +36,13 @@ export function TradingChartScreen() {
           className="relative w-full"
           style={{ height: chartHeight, minHeight: 320 }}
         >
-          <TradingChart symbol={symbol} interval={interval} />
+          {depthView ? (
+            <DepthChart symbol={symbol} />
+          ) : (
+            <TradingChart symbol={symbol} interval={interval} />
+          )}
         </div>
-        <IndicatorRibbon />
+        {!depthView && <IndicatorRibbon />}
         <div className="h-[380px]">
           <OrderBookPanel symbol={symbol} bottomTab={bottomTab} setBottomTab={setBottomTab} />
         </div>
