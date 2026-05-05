@@ -1,7 +1,8 @@
 'use client';
 import { ChevronRight } from 'lucide-react';
 import { Switch } from '@/components/ui/Switch';
-import { usePrefsStore, type AvgWindow } from '@/store/chartPrefsStore';
+import { Segmented } from '@/components/ui/Segmented';
+import { usePrefsStore, type AvgWindow, type ChartType } from '@/store/chartPrefsStore';
 
 const WINDOWS: AvgWindow[] = [1, 3, 7, 14, 30];
 
@@ -16,9 +17,25 @@ export function OthersTab() {
   const setTz = usePrefsStore((s) => s.setTimeZone);
   const quickTrade = usePrefsStore((s) => s.quickTrade);
   const setQuickTrade = usePrefsStore((s) => s.setQuickTrade);
+  const chartType = usePrefsStore((s) => s.chartType);
+  const setChartType = usePrefsStore((s) => s.setChartType);
 
   return (
     <div className="space-y-5">
+      <Section title="Chart Type">
+        <div className="py-3">
+          <Segmented<ChartType>
+            value={chartType}
+            onChange={setChartType}
+            options={[
+              { value: 'candle', label: 'Candle' },
+              { value: 'bar', label: 'Bar' },
+              { value: 'line', label: 'Line' },
+              { value: 'area', label: 'Area' },
+            ]}
+          />
+        </div>
+      </Section>
       <Section title="Chart Display">
         <Check label="Last Traded Price" checked={display.lastTradedPrice} onChange={(b) => setDisplay({ lastTradedPrice: b })} />
         <Check label="Grid" checked={display.grid} onChange={(b) => setDisplay({ grid: b })} />

@@ -3,7 +3,7 @@ import { Drawer, SheetSection } from '@/components/ui/Drawer';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { ColorSwatchPicker } from '@/components/ui/ColorSwatchPicker';
-import { usePrefsStore, type ChartType, type ScalePosition, type InfoMode } from '@/store/chartPrefsStore';
+import { usePrefsStore, type ChartType, type ScalePosition } from '@/store/chartPrefsStore';
 
 export function ChartStyleSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (b: boolean) => void }) {
   const chartType = usePrefsStore((s) => s.chartType);
@@ -14,12 +14,8 @@ export function ChartStyleSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const setBear = usePrefsStore((s) => s.setBearColor);
   const scalePosition = usePrefsStore((s) => s.scalePosition);
   const setScalePosition = usePrefsStore((s) => s.setScalePosition);
-  const infoMode = usePrefsStore((s) => s.infoMode);
-  const setInfoMode = usePrefsStore((s) => s.setInfoMode);
   const vib = usePrefsStore((s) => s.vibration);
   const setVib = usePrefsStore((s) => s.setVibration);
-  const fs = usePrefsStore((s) => s.autoFullscreen);
-  const setFs = usePrefsStore((s) => s.setAutoFullscreen);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title="Chart Style">
@@ -54,20 +50,7 @@ export function ChartStyleSheet({ open, onOpenChange }: { open: boolean; onOpenC
           />
         </div>
       </SheetSection>
-      <SheetSection title="Candlestick Info">
-        <div className="p-3">
-          <Segmented<InfoMode>
-            value={infoMode}
-            onChange={setInfoMode}
-            options={[
-              { value: 'inline', label: 'Inline' },
-              { value: 'popup', label: 'Popup' },
-            ]}
-          />
-        </div>
-      </SheetSection>
       <Row label="Vibration" right={<Switch checked={vib} onChange={setVib} />} />
-      <Row label="Automatic Fullscreen" right={<Switch checked={fs} onChange={setFs} />} />
     </Drawer>
   );
 }
