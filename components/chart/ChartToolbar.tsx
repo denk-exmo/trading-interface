@@ -8,6 +8,7 @@ import { TimeframeSheet } from './TimeframeSheet';
 import { IndicatorSettingsSheet } from '@/components/indicators/IndicatorSettingsSheet';
 import { ChartSettingsSheet } from '@/components/settings/ChartSettingsSheet';
 import { ChartStyleSheet } from '@/components/settings/ChartStyleSheet';
+import { JumpToDateSheet } from '@/components/settings/JumpToDateSheet';
 import { cn } from '@/components/ui/cn';
 import type { Interval } from '@/types/market';
 
@@ -25,12 +26,12 @@ export function ChartToolbar() {
   const [indOpen, setIndOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [styleOpen, setStyleOpen] = useState(false);
+  const [jumpDateOpen, setJumpDateOpen] = useState(false);
 
   return (
     <>
       <div className="flex items-center justify-between bg-bg px-3 py-2">
         <div className="flex items-center gap-1.5">
-          <button onClick={() => setTfOpen(true)} className="px-1.5 text-xs font-medium text-text-dim">Time</button>
           {customIntervals.map((i: Interval) => (
             <button
               key={i}
@@ -69,8 +70,13 @@ export function ChartToolbar() {
       </div>
       <TimeframeSheet open={tfOpen} onOpenChange={setTfOpen} />
       <IndicatorSettingsSheet open={indOpen} onOpenChange={setIndOpen} />
-      <ChartSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <ChartSettingsSheet
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        onChangeDate={() => { setSettingsOpen(false); setJumpDateOpen(true); }}
+      />
       <ChartStyleSheet open={styleOpen} onOpenChange={setStyleOpen} />
+      <JumpToDateSheet open={jumpDateOpen} onOpenChange={setJumpDateOpen} />
     </>
   );
 }

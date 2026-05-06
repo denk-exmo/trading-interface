@@ -25,7 +25,7 @@ export function CountdownLabel({ klines, interval }: { klines: Kline[]; interval
 
   void tick;
   return (
-    <div className="pointer-events-none absolute right-12 top-2 z-10 rounded bg-surface-2/80 px-1.5 py-0.5 text-[10px] tabular text-text-dim">
+    <div className="pointer-events-none absolute right-2 bottom-7 z-10 rounded bg-surface-2/80 px-1.5 py-0.5 text-[10px] tabular text-text-dim">
       {m}:{s}
     </div>
   );

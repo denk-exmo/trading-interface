@@ -1,44 +1,50 @@
 'use client';
-import { useState } from 'react';
-import { Pencil, LayoutGrid, Calendar, Settings2 } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
-import { DrawingTab } from './tabs/DrawingTab';
-import { IndicatorsTab } from './tabs/IndicatorsTab';
-import { DateTab } from './tabs/DateTab';
-import { OthersTab } from './tabs/OthersTab';
-import { cn } from '@/components/ui/cn';
+import { Switch } from '@/components/ui/Switch';
+import { usePrefsStore } from '@/store/chartPrefsStore';
 
-type Tab = 'drawing' | 'indicators' | 'date' | 'others';
+interface Props {
+  open: boolean;
+  onOpenChange: (b: boolean) => void;
+  onChangeDate: () => void;
+}
 
-const TABS: { id: Tab; label: string; Icon: any }[] = [
-  { id: 'drawing', label: 'Drawing', Icon: Pencil },
-  { id: 'indicators', label: 'Indicators', Icon: LayoutGrid },
-  { id: 'date', label: 'Date', Icon: Calendar },
-  { id: 'others', label: 'Others', Icon: Settings2 },
-];
+export function ChartSettingsSheet({ open, onOpenChange, onChangeDate }: Props) {
+  const display = usePrefsStore((s) => s.display);
+  const setDisplay = usePrefsStore((s) => s.setDisplay);
 
-export function ChartSettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (b: boolean) => void }) {
-  const [tab, setTab] = useState<Tab>('others');
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title="Chart Settings">
-      <div className="mb-4 grid grid-cols-4">
-        {TABS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            onClick={() => setTab(id)}
-            className={cn('flex flex-col items-center gap-1 py-1', tab === id ? 'text-text' : 'text-text-dim')}
-          >
-            <div className={cn('flex h-9 w-9 items-center justify-center rounded-full', tab === id ? 'bg-surface-2' : 'bg-surface-2/40')}>
-              <Icon size={16} />
-            </div>
-            <span className="text-[11px]">{label}</span>
-          </button>
-        ))}
-      </div>
-      {tab === 'drawing' && <DrawingTab />}
-      {tab === 'indicators' && <IndicatorsTab />}
-      {tab === 'date' && <DateTab onClose={() => onOpenChange(false)} />}
-      {tab === 'others' && <OthersTab />}
+      <Section title="Chart Display">
+        <Check label="Last Traded Price" checked={display.lastTradedPrice} onChange={(b) => setDisplay({ lastTradedPrice: b })} />
+        <Check label="Grid" checked={display.grid} onChange={(b) => setDisplay({ grid: b })} />
+        <Check label="Max Price" checked={display.maxPrice} onChange={(b) => setDisplay({ maxPrice: b })} />
+        <Check label="Min Price" checked={display.minPrice} onChange={(b) => setDisplay({ minPrice: b })} />
+        <Check label="Countdown" checked={display.countdown} onChange={(b) => setDisplay({ countdown: b })} />
+        <button onClick={onChangeDate} className="flex w-full items-center justify-between py-3 text-sm">
+          <span>Change Date</span>
+          <ChevronRight size={16} className="text-text-dim" />
+        </button>
+      </Section>
     </Drawer>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-1 text-xs uppercase tracking-wider text-text-dim">{title}</h3>
+      <div className="overflow-hidden rounded-xl bg-surface-2/40 px-3">{children}</div>
+    </section>
+  );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (b: boolean) => void }) {
+  return (
+    <div className="flex items-center justify-between border-b border-border/30 py-3 text-sm">
+      <span>{label}</span>
+      <Switch checked={checked} onChange={onChange} />
+    </div>
   );
 }

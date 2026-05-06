@@ -113,16 +113,16 @@ When the **Chart** sub-tab is active, the middle area is a stack: chart toolbar 
 Two clusters of controls.
 
 **Left side — timeframe row:**
-- A `Time` label that opens the full timeframe picker.
 - 5 quick-pick chips for your favourite intervals (default `15m · 1h · 4h · 1D · 1m`).
-- A `1m ▾`-style chip on the far right showing the **active interval** — tapping it opens the picker.
+- A `1m ▾`-style chip on the far right showing the **active interval** — tapping it opens the full timeframe picker.
 
 **Right side — chart actions:**
 - **Depth** — a toggle. When on, a translucent histogram of **order-book depth** is drawn against the right price axis.
   - **What it shows:** at each price level, the cumulative quantity of resting limit orders sitting in the book (buy orders below current price, sell orders above). A wide bar means a "wall" of liquidity; a thin bar means the book is sparse there.
   - **What it's for:** seeing where pending orders are concentrated, which often act as **near-term support/resistance**. A thick bid wall at 79 500 makes it harder for price to break below; a thick ask wall at 81 000 makes a breakout harder.
 - **✏️ Pencil** — opens the drawing palette on the chart's left edge.
-- **✛ Crosshair** — opens the **Chart Settings sheet** (Drawing / Indicators / Date / Others tabs).
+- **🎨 Palette** — opens the **Chart Style sheet** (chart type, bull/bear colours, scale position, vibration).
+- **✛ Crosshair** — opens the **Chart Settings sheet** (chart display, order display, jump to date).
 - **▦ Grid** — opens the **Indicator Settings sheet** (the Main / Secondary indicator list).
 
 ### 4.2 The chart itself
@@ -135,7 +135,7 @@ By default you see green/red Japanese candlesticks with a price axis on the righ
 - **Price tag on the right axis** — a small chip showing the latest price, coloured by the candle direction, with a `▶` pointer on the right edge. Lets you read the current price without losing your eye in the candles.
 - **Bar-close countdown** — top-right of the chart, e.g. `00:42`. Counts down to the close of the current bar. **Why it matters:** many trading systems only act on **closed** candles, not in-progress ones (because mid-bar price action can reverse before close). The countdown tells you exactly how long until the current candle locks in, so you know whether a "breakout" you're watching has actually happened or might still un-happen.
 - **Grid lines** — faint vertical and horizontal grid (toggleable). Helps eyeball price and time alignment without the crosshair.
-- **OHLCV readout** — when the crosshair is active, a top-left line shows `O / H / L / C / Vol` for the bar under your finger. **What it's for:** reading the exact open, high, low, close, and volume of any historical bar — essential for journaling specific bars, analysing reactions to news, or measuring the size of a candle precisely.
+- **OHLCV readout** — when the crosshair is active, a translucent panel appears in the **top-left** of the chart with one row per metric for the bar under your finger: `Time`, `Open`, `High`, `Low`, `Close`, `Change` (price + %, coloured red/green), `Range` (high − low + %), `Volume(<base>)`, and `Volume(<quote>)`. **What it's for:** reading the exact open, high, low, close, change, range and volume of any historical bar — essential for journaling specific bars, analysing reactions to news, or measuring the size of a candle precisely.
 
 #### How you interact with the chart
 
@@ -153,7 +153,7 @@ A short haptic tap fires when:
 
 ### 4.3 Timeframe picker
 
-Tapping `Time` or the active-interval chip opens a sheet:
+Tapping the active-interval chip opens a sheet:
 
 ```
 1s   1m   3m   5m   30m
@@ -178,7 +178,7 @@ A common workflow is **multi-timeframe analysis** — check the trend on a highe
 
 ### 4.4 Chart styles
 
-Open the **Chart Style sheet** from the crosshair icon → not directly, but via the Others tab → Customize, or by editing prefs. The sheet lets you change:
+Open the **Chart Style sheet** from the **palette icon** on the chart toolbar. The sheet lets you change:
 
 | Setting | Visual effect | Best for |
 |---|---|---|
@@ -387,64 +387,22 @@ Drawings are stored **per pair**:
 
 ## 7. Settings sheets
 
-### 7.1 Chart Settings sheet (4 tabs)
+### 7.1 Chart Settings sheet
 
-Opened by the crosshair icon on the toolbar. The tabs across the top are circular icons with labels:
-
-#### Drawing tab
-- **Open Drawing Palette** — orange button that opens the palette on the chart edge.
-- **Continuous Drawing** — switch.
-- **Magnet Mode** — switch.
-- **Hide All Drawings** — switch.
-- **Lock** — switch.
-- **Erase all drawings** — destructive red button (with confirmation).
-
-#### Indicators tab
-The same Main / Secondary list described above, embedded inline in the settings sheet.
-
-#### Date tab — Jump to Date
-Three steppers — **Year / Month / Day** — plus a hint:
-- **Reset** sets the steppers back to today.
-- **Confirm** scrolls the chart so the chosen date is centred in the visible range.
-
-Useful for quickly inspecting price action on a specific historical day.
-
-#### Others tab
-
-The biggest tab. It groups every "show / hide" control on the chart.
+Opened by the crosshair icon on the toolbar. A single scrollable screen with two grouped sections:
 
 **Chart Display group** — toggles for what's drawn on the chart itself:
-- **Last Traded Price** — the dashed horizontal line at the latest price, drawn across the chart and pinned at the right axis.
+- **Last Traded Price** — the dashed horizontal line at the latest price, drawn across the chart and pinned at the right axis with a coloured price tag.
   - **What it's for:** keeping the current price visible no matter where you've panned or zoomed. When you scroll back into history, you can still see how far away "now" is in price terms.
 - **Grid** — vertical & horizontal grid lines.
   - **What it's for:** helps your eye align bars to round prices and times without needing the crosshair. Off = cleaner look; on = easier reading.
-- **Max Price** — a small label pinned to the highest price in the visible range.
+- **Max Price** — a small price label anchored to the highest-high candle inside the **visible range**, with a short dashed leader line pointing back at the wick. Updates live as you pan/zoom (and re-anchors to a different candle when needed).
   - **What it's for:** highlighting the swing high inside what you're looking at — the level price would need to break to make a fresh high.
-- **Min Price** — a small label pinned to the lowest price in the visible range.
+- **Min Price** — a small price label anchored to the lowest-low candle inside the **visible range**, same treatment as Max but below the wick.
   - **What it's for:** highlighting the swing low — the level price would need to break to make a fresh low.
 - **Countdown** — the bar-close timer in the top-right.
   - **What it's for:** see [§4.2](#what-you-see-on-the-chart) — knowing how long until the current candle closes, so you don't act on an unfinished pattern.
-
-**Order Display group** — toggles for visualising your trades on the chart:
-- **Trade History** — small ▲ / ▼ markers at every fill price along the chart.
-  - **What it's for:** seeing exactly where you bought and sold against the current price action. Useful for journaling and for spotting whether you've been buying tops or bottoms.
-- **Current Orders** — a horizontal line per open order, labelled with side, kind, qty, and price (`Limit Buy 0.05 @ 80,000`). Coloured green for buys, red for sells.
-  - **What it's for:** keeping your pending orders visible on the chart so you don't forget about them and can see how close price is to triggering each one.
-- **Drag to Modify** — when on, you can drag those order lines up or down on the chart to change their limit price (the order is updated live as you drag).
-  - **What it's for:** repricing limit and stop orders by gesture instead of opening the order form — much faster when you're tracking a fast-moving market and want to "trail" a stop manually.
-- **Avg. Buy `N day(s) ›`** — show a horizontal line at your rolling **N-day buy-side VWAP** (volume-weighted average price). Pick `N` from a list (1, 3, 7, 14, 30 days). The little arrow at the end opens that picker.
-  - **What VWAP is:** the average price you paid, weighted by trade size — so a 1 BTC fill counts more than a 0.01 BTC fill. It's your true cost basis for the period.
-  - **What it's for:** quickly seeing whether the current price is above or below your average entry. Price below your Avg. Buy line = you're underwater on recent buys; price above = you're in profit on them. Many traders also use it as a "good price" reference: if the market trades below your N-day VWAP, that's a relatively cheap zone to add.
-- **Avg. Sell `N day(s) ›`** — same idea for sells.
-  - **What it's for:** seeing the average price you've been distributing/exiting at. Useful for swing traders scaling out — if current price is well above your Avg. Sell, you've been selling early.
-
-**Other settings:**
-- **Chart Height** — a slider that controls how much of the screen the chart takes vs. the order book below (40 % to 90 % of the viewport). Move it left to give more room to the order book; right to make the chart taller.
-  - **What it's for:** different traders need different ratios. **Order-flow scalpers** want a tall order book and a short chart so they can read every level. **Swing traders** want a tall chart and ignore the book. The slider lets you tune the balance for your style.
-- **Time Zone** — picker (default UTC+2). All chart times re-render in the selected zone.
-  - **What it's for:** so the time axis matches your local clock or your preferred reference (e.g. UTC for matching with reports, NY time for stock-market correlation). Crucial when you're tying price action to scheduled events (data releases, opens, closes).
-- **Customize Buy/Sell Mode** — switches between **Quick Trade** (the green/red bar at the bottom is visible) and **Standard Trade** (it's hidden, you place orders only via the Order tab).
-  - **What it's for:** scalpers want one-tap market entries (Quick Trade); thoughtful traders want the discipline of always going through the full order form (Standard). The mode reflects how impulsively/deliberately you want trading to feel.
+- **Change Date ›** — opens the **Jump to Date sheet** (a separate popup with iOS-style wheel pickers for Year / Month / Day, plus a `Reset` and `Confirm` button). Confirming scrolls the chart so the chosen date is centred in the visible range. Useful for quickly inspecting price action on a specific historical day.
 
 ### 7.2 Chart Style sheet
 
@@ -512,7 +470,7 @@ The newest trade is at the top.
 
 ## 9. Quick Trade bar
 
-A bottom-of-screen strip with three pieces, only visible when **Quick Trade** mode is on:
+A bottom-of-screen strip with three pieces, always visible at the bottom of the chart screen:
 
 - **Buy** button (green) — shows the **best ask** price (the lowest price a seller will currently accept — what you'd pay on a market buy). Tap to start a quick market buy.
 - **Quantity** chip in the middle (default 0.01) — the size used by the Buy/Sell tap. Edit it once and reuse for many trades.
@@ -594,7 +552,7 @@ Each card shows:
 - **Price** and **Qty** in tabular numerals.
 - An **X** button to cancel — instant, no confirmation (the order vanishes immediately, freeing the reserved balance).
 
-When **Drag-to-Modify** is on (Others tab → Order Display), the matching horizontal line on the chart is grabbable — drag up or down to change the limit price live without coming back to this tab.
+The matching horizontal line on the chart is also grabbable — drag up or down to change the limit price live without coming back to this tab.
 
 Empty state: *"No open orders"* — shown when nothing is pending. Common after every order has filled or been cancelled.
 
@@ -610,14 +568,12 @@ Same as the Trades sub-tab in the order-book panel — the live aggregated trade
 
 ## 13. On-chart visualisation of your trades
 
-When you place orders, several things draw on the chart automatically (each toggleable in Others → Order Display):
+When you place orders, two things draw on the chart automatically:
 
-- **▲ / ▼ markers** at every historical fill price (Trade History).
-- **Horizontal price-line per open order** — colour-coded by side, labelled with kind/side/qty/price (Current Orders).
-- **Avg. Buy line** — a horizontal line at your N-day rolling buy VWAP.
-- **Avg. Sell line** — a horizontal line at your N-day rolling sell VWAP.
+- **Coloured dots** at every recent fill price (last 30 fills) — green for buys, red for sells.
+- **Horizontal price-line per open order** — colour-coded by side, labelled with kind/side/qty/price.
 
-The order lines are draggable when **Drag to Modify** is on — pick one up, slide it to a new price, release, and the order's limit price is updated.
+Open-order lines are always draggable — pick one up, slide it to a new price, release, and the order's limit price is updated live.
 
 ---
 
@@ -658,7 +614,7 @@ The whole app is driven by user prefs that persist between sessions. Here's what
 | Filter / option | Where | Effect |
 |---|---|---|
 | Active pair | Pair picker (tap pair name) | Loads the pair across chart, header, book, trades. |
-| Active interval | Time chip / timeframe sheet | Re-fetches kline history at the new interval. |
+| Active interval | Active-interval chip / timeframe sheet | Re-fetches kline history at the new interval. |
 | Toolbar interval shortcuts | Customize Intervals (timeframe sheet) | Choose the 5 chips visible in the toolbar. |
 | Chart type | Chart Style sheet | Candle / Bar / Line / Area. |
 | Bull / Bear colours | Chart Style sheet | Up & down colour, 8 presets each. |
@@ -666,23 +622,17 @@ The whole app is driven by user prefs that persist between sessions. Here's what
 | OHLCV info mode | Chart Style sheet | Inline label vs. floating popup. |
 | Vibration | Chart Style sheet | Master haptics toggle. |
 | Auto-fullscreen | Chart Style sheet | Auto-lock landscape on chart entry. |
-| Indicator on/off | Ribbon (tap chip) or Indicators tab | Toggles a single indicator. |
-| Indicator parameters | Ribbon (long-press) or Indicators tab → row | Period / length / colour / smoothing. |
+| Indicator on/off | Ribbon (tap chip) or Indicator Settings sheet | Toggles a single indicator. |
+| Indicator parameters | Ribbon (long-press) or Indicator Settings sheet → row | Period / length / colour / smoothing. |
 | Drawing tool active | Pencil → palette | Cursor / Trend / Fib / Channel / etc. |
-| Continuous Drawing | Drawing tab or palette | Keep the tool active after each shape. |
-| Magnet Mode | Drawing tab or palette | Snap anchors to OHLC values. |
-| Hide / Lock / Erase All | Drawing tab or palette | Visibility / lock / wipe. |
-| Last Traded Price line | Others tab | Show / hide the dashed price line. |
-| Grid | Others tab | Show / hide grid lines. |
-| Max Price / Min Price | Others tab | Show / hide swing-high/low markers. |
-| Countdown | Others tab | Show / hide the bar-close timer. |
-| Trade History markers | Others tab | Show / hide ▲▼ at fill prices. |
-| Current Orders lines | Others tab | Show / hide open-order horizontal lines. |
-| Drag to Modify | Others tab | Enable dragging order lines on chart. |
-| Avg. Buy / Avg. Sell | Others tab | N-day VWAP lines per side; pick N (1/3/7/14/30). |
-| Chart Height | Others tab | Slider — chart vs. book ratio. |
-| Time Zone | Others tab | Render chart times in the chosen zone. |
-| Customize Buy/Sell Mode | Others tab | Quick Trade bar visible / hidden. |
+| Continuous Drawing | Drawing palette | Keep the tool active after each shape. |
+| Magnet Mode | Drawing palette | Snap anchors to OHLC values. |
+| Hide / Lock / Erase All | Drawing palette | Visibility / lock / wipe. |
+| Last Traded Price line | Chart Settings → Chart Display | Show / hide the dashed price line. |
+| Grid | Chart Settings → Chart Display | Show / hide grid lines. |
+| Max Price / Min Price | Chart Settings → Chart Display | Show / hide swing-high/low markers. |
+| Countdown | Chart Settings → Chart Display | Show / hide the bar-close timer. |
+| Jump to Date | Chart Settings → Change Date → wheel sheet | Scroll the chart to a specific Y/M/D. |
 | Depth overlay | Toolbar — Depth toggle | Vertical depth-of-book histogram on chart. |
 | Sub-tab style | (Pref) | NexTrade tabs (Order/Chart/Open/Trades) vs. Bybit (Chart/Overview/Data/Feed). |
 
@@ -702,6 +652,6 @@ A typical session reads like this:
 8. **Place an order** — use the Quick Trade bar for instant market in/out, or the Order tab for limits/stops.
 9. **Watch your fills** — markers appear on the chart at fill prices; live trades scroll by in the Trades feed.
 10. **Manage open orders** — drag order lines on the chart to reprice, or cancel from the Open tab.
-11. **Customise** — chart height, time zone, what's shown on chart, bull/bear colours — all tunable from the settings tabs and persisted across sessions.
+11. **Customise** — what's shown on chart, bull/bear colours, scale position — all tunable from the Chart Settings and Chart Style sheets and persisted across sessions.
 
 That's the whole product.

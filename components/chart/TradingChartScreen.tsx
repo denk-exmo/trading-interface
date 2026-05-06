@@ -18,7 +18,6 @@ const SUB_PANE_HEIGHT_PX = 120;
 export function TradingChartScreen() {
   const symbol = usePrefsStore((s) => s.symbol);
   const interval = usePrefsStore((s) => s.interval);
-  const quickTrade = usePrefsStore((s) => s.quickTrade);
   const depthView = usePrefsStore((s) => s.depthOverlay);
   const active = useIndicatorsStore((s) => s.active);
   const [bottomTab, setBottomTab] = useState<'book' | 'trades'>('book');
@@ -47,7 +46,7 @@ export function TradingChartScreen() {
           <OrderBookPanel symbol={symbol} bottomTab={bottomTab} setBottomTab={setBottomTab} />
         </div>
       </div>
-      {quickTrade && <QuickTradeBar />}
+      <QuickTradeBar />
     </div>
   );
 }

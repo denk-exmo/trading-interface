@@ -6,15 +6,6 @@ export type ChartType = 'candle' | 'bar' | 'line' | 'area';
 export type ScalePosition = 'left' | 'middle' | 'right';
 export type InfoMode = 'inline' | 'popup';
 export type SubTabsMode = 'nextrade' | 'bybit';
-export type AvgWindow = 1 | 3 | 7 | 14 | 30;
-
-export interface OrderDisplay {
-  tradeHistory: boolean;
-  currentOrders: boolean;
-  dragToModify: boolean;
-  avgBuy: { enabled: boolean; days: AvgWindow };
-  avgSell: { enabled: boolean; days: AvgWindow };
-}
 
 export interface ChartDisplay {
   lastTradedPrice: boolean;
@@ -35,14 +26,10 @@ export interface ChartPrefsState {
   infoMode: InfoMode;
   vibration: boolean;
   autoFullscreen: boolean;
-  timeZone: string;
-  chartHeight: number; // 0..1
   customIntervals: Interval[];
   subTabsMode: SubTabsMode;
-  quickTrade: boolean;
   depthOverlay: boolean;
   display: ChartDisplay;
-  orderDisplay: OrderDisplay;
 
   setSymbol: (s: string) => void;
   setInterval: (i: Interval) => void;
@@ -54,12 +41,8 @@ export interface ChartPrefsState {
   setInfoMode: (m: InfoMode) => void;
   setVibration: (b: boolean) => void;
   setAutoFullscreen: (b: boolean) => void;
-  setTimeZone: (tz: string) => void;
-  setChartHeight: (h: number) => void;
-  setQuickTrade: (b: boolean) => void;
   setDepthOverlay: (b: boolean) => void;
   setDisplay: (patch: Partial<ChartDisplay>) => void;
-  setOrderDisplay: (patch: Partial<OrderDisplay>) => void;
   setCustomIntervals: (arr: Interval[]) => void;
   setSubTabsMode: (m: SubTabsMode) => void;
 }
@@ -79,11 +62,8 @@ export const usePrefsStore = create<ChartPrefsState>()(
       infoMode: 'inline',
       vibration: true,
       autoFullscreen: false,
-      timeZone: 'UTC+2',
-      chartHeight: 0.55,
       customIntervals: DEFAULT_INTERVALS,
       subTabsMode: 'nextrade',
-      quickTrade: true,
       depthOverlay: false,
       display: {
         lastTradedPrice: true,
@@ -91,13 +71,6 @@ export const usePrefsStore = create<ChartPrefsState>()(
         maxPrice: true,
         minPrice: true,
         countdown: true,
-      },
-      orderDisplay: {
-        tradeHistory: true,
-        currentOrders: true,
-        dragToModify: true,
-        avgBuy: { enabled: true, days: 7 },
-        avgSell: { enabled: false, days: 7 },
       },
 
       setSymbol: (s) => set({ symbol: s }),
@@ -110,12 +83,8 @@ export const usePrefsStore = create<ChartPrefsState>()(
       setInfoMode: (m) => set({ infoMode: m }),
       setVibration: (b) => set({ vibration: b }),
       setAutoFullscreen: (b) => set({ autoFullscreen: b }),
-      setTimeZone: (tz) => set({ timeZone: tz }),
-      setChartHeight: (h) => set({ chartHeight: h }),
-      setQuickTrade: (b) => set({ quickTrade: b }),
       setDepthOverlay: (b) => set({ depthOverlay: b }),
       setDisplay: (p) => set((s) => ({ display: { ...s.display, ...p } })),
-      setOrderDisplay: (p) => set((s) => ({ orderDisplay: { ...s.orderDisplay, ...p } })),
       setCustomIntervals: (arr) => set({ customIntervals: arr }),
       setSubTabsMode: (m) => set({ subTabsMode: m }),
     }),

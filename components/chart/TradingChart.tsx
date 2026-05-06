@@ -21,6 +21,8 @@ import { DrawingLayer } from './primitives/DrawingLayer';
 import { DrawingPalette } from './primitives/DrawingPalette';
 import { DrawingSelectionBar } from './primitives/DrawingSelectionBar';
 import { OrderOverlayLayer } from './OrderOverlayLayer';
+import { MinMaxLabels } from './MinMaxLabels';
+import { cn } from '@/components/ui/cn';
 
 interface TradingChartProps {
   symbol: string;
@@ -36,6 +38,10 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
   const wsUnsubRef = useRef<(() => void) | null>(null);
   const indicatorsRef = useRef<Partial<Record<IndicatorId, ReturnType<(typeof BUILDERS)[IndicatorId]>>>>({});
   const usedPanesRef = useRef<Set<number>>(new Set());
+  // The chart-init effect runs once; the time formatter reads through this
+  // ref so it stays correct when the user switches interval.
+  const intervalRef = useRef<Interval>(interval);
+  intervalRef.current = interval;
 
   const chartType = usePrefsStore((s) => s.chartType);
   const bullColor = usePrefsStore((s) => s.bullColor);
@@ -48,6 +54,7 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
   const indicatorStates = useIndicatorsStore((s) => s.active);
 
   const [hover, setHover] = useState<Kline | null>(null);
+  const [readoutSide, setReadoutSide] = useState<'left' | 'right'>('left');
   const [persistentCrosshair, setPersistentCrosshair] = useState(false);
 
   // mount chart
@@ -81,6 +88,10 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
         timeVisible: true,
         secondsVisible: interval === '1s',
       },
+      localization: {
+        // Crosshair time pill: YYYY/MM/DD HH:MM (or YYYY/MM/DD for day-up).
+        timeFormatter: (t: number) => formatCrosshairTime(t, intervalRef.current),
+      },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { width: 1 as any }, horzLine: { width: 1 as any } },
       handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
       handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -96,6 +107,13 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       const k = klinesRef.current.find((x) => x.time === t) ?? null;
       onCrosshair?.(k);
       setHover(k);
+      // Move the readout panel to the side opposite the crosshair so it
+      // never covers the bars the user is inspecting.
+      const x = param.point?.x;
+      if (x != null) {
+        const w = chart.timeScale().width();
+        setReadoutSide(x > w / 2 ? 'left' : 'right');
+      }
     });
 
     const ro = new ResizeObserver(() => {
@@ -118,11 +136,12 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
 
   // helper: build the price series in the right type
   function makePriceSeries(chart: IChartApi): ISeriesApi<SeriesType> {
+    const lastValueOpts = { lastValueVisible: showLast, priceLineVisible: showLast };
     if (chartType === 'bar') {
-      return chart.addSeries(BarSeries, { upColor: bullColor, downColor: bearColor, openVisible: true });
+      return chart.addSeries(BarSeries, { upColor: bullColor, downColor: bearColor, openVisible: true, ...lastValueOpts });
     }
     if (chartType === 'line') {
-      return chart.addSeries(LineSeries, { color: bullColor, lineWidth: 2 as any });
+      return chart.addSeries(LineSeries, { color: bullColor, lineWidth: 2 as any, ...lastValueOpts });
     }
     if (chartType === 'area') {
       return chart.addSeries(AreaSeries, {
@@ -130,6 +149,7 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
         bottomColor: 'rgba(38,161,123,0)',
         lineColor: bullColor,
         lineWidth: 2 as any,
+        ...lastValueOpts,
       });
     }
     return chart.addSeries(CandlestickSeries, {
@@ -138,10 +158,11 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       borderVisible: false,
       wickUpColor: bullColor,
       wickDownColor: bearColor,
+      ...lastValueOpts,
     });
   }
 
-  // chart-type swap (don't recreate chart)
+  // chart-type swap (don't recreate chart).
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
@@ -154,6 +175,13 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
     if (klinesRef.current.length) feedPriceSeries(ps);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartType, bullColor, bearColor]);
+
+  // Toggle the dashed last-price line + axis tag without rebuilding the series.
+  useEffect(() => {
+    const s = priceSeriesRef.current;
+    if (!s) return;
+    s.applyOptions({ lastValueVisible: showLast, priceLineVisible: showLast } as any);
+  }, [showLast]);
 
   // reactive prefs (scale, grid, log)
   useEffect(() => {
@@ -291,8 +319,14 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
     <div className="relative h-full w-full no-touch">
       <div ref={containerRef} className="absolute inset-0" />
       <CountdownLabel klines={klinesRef.current} interval={interval} />
-      <div className="pointer-events-none absolute left-2 right-2 top-2 z-10 text-[10px] tabular text-text-dim">
-        <OHLCVReadout kline={hover} />
+      <div
+        className={cn(
+          'pointer-events-none absolute top-4 z-10 max-w-[60%]',
+          // When on the right, clear the price scale (~64 px) plus a small gap.
+          readoutSide === 'left' ? 'left-2' : 'right-[72px]',
+        )}
+      >
+        <OHLCVReadout kline={hover} symbol={symbol} interval={interval} />
       </div>
       <DrawingLayer
         symbol={symbol}
@@ -307,6 +341,24 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
         getChart={() => chartRef.current}
         getPriceSeries={() => priceSeriesRef.current}
       />
+      <MinMaxLabels
+        getChart={() => chartRef.current}
+        getPriceSeries={() => priceSeriesRef.current}
+        getKlines={() => klinesRef.current}
+      />
     </div>
   );
+}
+
+function formatCrosshairTime(t: number, interval: Interval): string {
+  const d = new Date(t * 1000);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  if (interval === '1d' || interval === '1w' || interval === '1M') return `${yyyy}/${mm}/${dd}`;
+  if (interval === '1s') return `${yyyy}/${mm}/${dd} ${hh}:${mi}:${ss}`;
+  return `${yyyy}/${mm}/${dd} ${hh}:${mi}`;
 }

@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts';
 import { usePaperTradingStore } from '@/store/paperTradingStore';
-import { usePrefsStore } from '@/store/chartPrefsStore';
 import { formatPrice } from '@/lib/chart/format';
 
 interface Props {
@@ -15,7 +14,6 @@ export function OrderOverlayLayer({ symbol, getChart, getPriceSeries }: Props) {
   const orders = usePaperTradingStore((s) => s.orders);
   const trades = usePaperTradingStore((s) => s.trades);
   const modify = usePaperTradingStore((s) => s.modifyOrderPrice);
-  const display = usePrefsStore((s) => s.orderDisplay);
   const [, force] = useState(0);
   const [drag, setDrag] = useState<{ id: string; y: number } | null>(null);
 
@@ -44,7 +42,6 @@ export function OrderOverlayLayer({ symbol, getChart, getPriceSeries }: Props) {
   }
 
   function onLineMouseDown(id: string, e: React.PointerEvent) {
-    if (!display.dragToModify) return;
     e.preventDefault();
     setDrag({ id, y: e.clientY });
   }
@@ -65,14 +62,14 @@ export function OrderOverlayLayer({ symbol, getChart, getPriceSeries }: Props) {
       onPointerUp={onUp}
     >
       <svg className="h-full w-full">
-        {display.currentOrders && openSym.map((o) => {
+        {openSym.map((o) => {
           const y = priceY(o.price);
           if (y == null) return null;
           const color = o.side === 'buy' ? '#26A17B' : '#F6465D';
           return (
             <g
               key={o.id}
-              style={{ pointerEvents: 'auto', cursor: display.dragToModify ? 'ns-resize' : 'default' }}
+              style={{ pointerEvents: 'auto', cursor: 'ns-resize' }}
               onPointerDown={(e) => onLineMouseDown(o.id, e)}
             >
               <line x1={0} y1={y} x2={5000} y2={y} stroke={color} strokeWidth={1} strokeDasharray="6 3" />
@@ -83,7 +80,7 @@ export function OrderOverlayLayer({ symbol, getChart, getPriceSeries }: Props) {
             </g>
           );
         })}
-        {display.tradeHistory && tradeSym.map((t) => {
+        {tradeSym.map((t) => {
           const y = priceY(t.price);
           if (y == null) return null;
           const color = t.side === 'buy' ? '#26A17B' : '#F6465D';
