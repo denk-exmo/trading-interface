@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
 import {
-  MousePointer2, TrendingUp, ArrowUpRight, MoveHorizontal, MoveVertical,
-  Crosshair, Square, Triangle, Ruler, Magnet, Eye, EyeOff,
-  Lock, Trash2, Eraser, Repeat, X,
+  MousePointer2, TrendingUp, Slash, ArrowUpRight, ArrowRight, MoveUpRight,
+  Minus, MoveVertical, Crosshair, Square, Equal, AlignJustify, Layers,
+  Ruler, Magnet, Eye, EyeOff, Lock, Trash2, Eraser, Repeat, X,
 } from 'lucide-react';
 import { useDrawingsStore } from '@/store/drawingsStore';
 import { usePrefsStore } from '@/store/chartPrefsStore';
@@ -14,17 +14,17 @@ import type { DrawingTool } from '@/types/drawings';
 const TOOLS: { id: DrawingTool; label: string; Icon: any }[] = [
   { id: 'cursor', label: 'Cursor', Icon: MousePointer2 },
   { id: 'trend', label: 'Trend Line', Icon: TrendingUp },
-  { id: 'trendAngle', label: 'Trend Angle', Icon: TrendingUp },
+  { id: 'trendAngle', label: 'Trend Angle', Icon: Slash },
   { id: 'arrow', label: 'Arrow', Icon: ArrowUpRight },
-  { id: 'hline', label: 'Horizontal Line', Icon: MoveHorizontal },
+  { id: 'hline', label: 'Horizontal Line', Icon: Minus },
   { id: 'vline', label: 'Vertical Line', Icon: MoveVertical },
-  { id: 'hray', label: 'Horizontal Ray', Icon: ArrowUpRight },
-  { id: 'ray', label: 'Ray', Icon: ArrowUpRight },
+  { id: 'hray', label: 'Horizontal Ray', Icon: ArrowRight },
+  { id: 'ray', label: 'Ray', Icon: MoveUpRight },
   { id: 'cross', label: 'Cross Line', Icon: Crosshair },
   { id: 'rect', label: 'Rectangle', Icon: Square },
-  { id: 'channel', label: 'Parallel Channel', Icon: TrendingUp },
-  { id: 'fib', label: 'Fib Retracement', Icon: Triangle },
-  { id: 'fibExt', label: 'Trend-Based Fib Extension', Icon: Triangle },
+  { id: 'channel', label: 'Parallel Channel', Icon: Equal },
+  { id: 'fib', label: 'Fib Retracement', Icon: AlignJustify },
+  { id: 'fibExt', label: 'Trend-Based Fib Extension', Icon: Layers },
   { id: 'measure', label: 'Measure', Icon: Ruler },
   { id: 'eraser', label: 'Eraser', Icon: Eraser },
 ];

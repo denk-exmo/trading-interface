@@ -24,7 +24,9 @@ const FIB_COLORS: Record<number, string> = {
 export function drawShape(d: Drawing, pts: Pt[], opts?: { selected?: boolean }) {
   const color = d.color;
   const selected = !!opts?.selected;
-  const w = selected ? 2.25 : 1.5;
+  const base = d.width ?? 1.5;
+  const w = selected ? base + 0.75 : base;
+  const thin = selected ? Math.max(base, 1.25) : Math.max(base - 0.5, 1);
   switch (d.tool) {
     case 'trend':
       return <Trend key={d.id} pts={pts} color={color} sw={w} />;
@@ -33,25 +35,25 @@ export function drawShape(d: Drawing, pts: Pt[], opts?: { selected?: boolean }) 
     case 'arrow':
       return <ArrowShape key={d.id} pts={pts} color={color} sw={w} />;
     case 'hline':
-      return <HLine key={d.id} y={pts[0].y} color={color} sw={selected ? 1.75 : 1} />;
+      return <HLine key={d.id} y={pts[0].y} color={color} sw={thin} />;
     case 'vline':
-      return <VLine key={d.id} x={pts[0].x} color={color} sw={selected ? 1.75 : 1} />;
+      return <VLine key={d.id} x={pts[0].x} color={color} sw={thin} />;
     case 'hray':
       return <HRay key={d.id} pts={pts} color={color} sw={w} />;
     case 'ray':
       return <Ray key={d.id} pts={pts} color={color} sw={w} />;
     case 'cross':
-      return <Cross key={d.id} pt={pts[0]} color={color} sw={selected ? 1.75 : 1} />;
+      return <Cross key={d.id} pt={pts[0]} color={color} sw={thin} />;
     case 'rect':
-      return <Rect key={d.id} pts={pts} color={color} sw={selected ? 1.75 : 1.2} />;
+      return <Rect key={d.id} pts={pts} color={color} sw={thin} />;
     case 'channel':
       return <Channel key={d.id} pts={pts} color={color} sw={w} />;
     case 'fib':
-      return <FibRetracement key={d.id} d={d} pts={pts} selected={selected} />;
+      return <FibRetracement key={d.id} d={d} pts={pts} selected={selected} sw={thin} />;
     case 'fibExt':
-      return <FibExtension key={d.id} d={d} pts={pts} selected={selected} />;
+      return <FibExtension key={d.id} d={d} pts={pts} selected={selected} sw={thin} />;
     case 'measure':
-      return <Measure key={d.id} pts={pts} color={color} />;
+      return <Measure key={d.id} pts={pts} color={color} sw={thin} />;
     default:
       return null;
   }
@@ -141,15 +143,15 @@ function fibLabel(level: number, price: number) {
   return `${level}(${formatPrice(price)})`;
 }
 
-function FibRetracement({ d, pts, selected }: { d: Drawing; pts: Pt[]; selected: boolean }) {
+function FibRetracement({ d, pts, selected, sw }: { d: Drawing; pts: Pt[]; selected: boolean; sw: number }) {
   const x1 = Math.min(pts[0].x, pts[1].x);
   const x2 = Math.max(pts[0].x, pts[1].x);
   const yA = pts[0].y, yB = pts[1].y;
   const priceA = d.anchors[0].price;
   const priceB = d.anchors[1].price;
-  const sw = selected ? 1.6 : 1.25;
   const fillTop = priceA > priceB ? 0.0 : 1.0;
   void fillTop;
+  void selected;
   return (
     <g>
       {/* faint band fills between adjacent levels */}
@@ -180,12 +182,12 @@ function FibRetracement({ d, pts, selected }: { d: Drawing; pts: Pt[]; selected:
   );
 }
 
-function FibExtension({ d, pts, selected }: { d: Drawing; pts: Pt[]; selected: boolean }) {
+function FibExtension({ d, pts, selected, sw }: { d: Drawing; pts: Pt[]; selected: boolean; sw: number }) {
   const range = pts[1].y - pts[0].y;
   const priceRange = d.anchors[1].price - d.anchors[0].price;
   const basePrice = d.anchors[2].price;
   const x1 = pts[2].x;
-  const sw = selected ? 1.6 : 1.25;
+  void selected;
   return (
     <g>
       {FIB_EXT_LEVELS.slice(0, -1).map((l, i) => {
@@ -215,14 +217,14 @@ function FibExtension({ d, pts, selected }: { d: Drawing; pts: Pt[]; selected: b
   );
 }
 
-function Measure({ pts, color }: { pts: Pt[]; color: string }) {
+function Measure({ pts, color, sw }: { pts: Pt[]; color: string; sw: number }) {
   const x = Math.min(pts[0].x, pts[1].x);
   const y = Math.min(pts[0].y, pts[1].y);
   const w = Math.abs(pts[1].x - pts[0].x);
   const h = Math.abs(pts[1].y - pts[0].y);
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} fill={color} fillOpacity={0.08} stroke={color} strokeWidth={1} strokeDasharray="3 3" />
+      <rect x={x} y={y} width={w} height={h} fill={color} fillOpacity={0.08} stroke={color} strokeWidth={sw} strokeDasharray="3 3" />
       <text x={x + 4} y={y + 12} fill={color} fontSize="10">Δy {h.toFixed(0)}px</text>
     </g>
   );

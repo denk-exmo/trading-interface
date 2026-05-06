@@ -376,12 +376,33 @@ For each tool, the workflow is: tap the tool → tap the chart at the required n
 - **Erase All** — a red trash button. Opens a confirmation: *"Erase all drawings? All drawings on this chart will be removed."* Tap **Erase All** to clear everything for the current pair, or **Cancel** to back out.
   - **What it's for:** starting from a clean chart when your previous analysis is no longer relevant (e.g. price broke through everything you'd drawn). Confirmation guards against accidental wipes.
 
-### 6.3 Drawing persistence
+### 6.3 Selection bar (per-drawing actions)
+
+Tap any committed drawing with the **Cursor** tool active and a small floating action bar appears at the top of the chart, anchored beside the palette. It edits **only the selected drawing** (unlike the palette toggles in §6.2, which act on every drawing on the chart).
+
+The bar has six controls, left to right:
+
+- **Duplicate** — clones the selected drawing with a small price offset so the copy is visible above the original. The copy inherits color, width and lock state, and becomes the newly-selected drawing so you can reposition it immediately.
+- **Width** — opens a small popover with four line-width presets (`1`, `1.5`, `2.5`, `4`). The active width is highlighted; tap any preset to apply. Affects every shape that has a line component (trend lines, rays, hlines, vlines, rectangles, channels, fib levels, measure box).
+- **Color** — opens a popover with an 8-swatch palette (yellow, green, red, blue, purple, orange, white, cyan). The active swatch shows a check mark. Applies to the drawing's primary color. *Exception:* Fib Retracement and Fib Extension keep their standard per-level colors (0.236 yellow, 0.382 orange, 0.5 green, 0.618 blue, etc.) by convention — the chosen color is still stored on the drawing but isn't reflected in the level lines.
+- **Lock** — toggles a **per-drawing** lock. Locked drawings:
+  - Are still selectable (so you can come back and unlock them).
+  - Cannot be dragged.
+  - Don't show resize handles.
+  - The icon flips between an open padlock (unlocked, default) and closed padlock (locked).
+  - This is independent of the **global** Lock toggle in the palette (§6.2), which freezes *every* drawing at once.
+- **Delete** — removes the drawing immediately. No confirmation (use the Erase All button in the palette if you want a confirmed wipe).
+- **Deselect** — closes the bar by clearing the selection. Equivalent to tapping empty chart space.
+
+Each popover closes when you pick an option or tap anywhere outside the bar.
+
+### 6.4 Drawing persistence
 
 Drawings are stored **per pair**:
 - Switching from BTC/USDT to ETH/USDT shows ETH's drawings (none if you haven't drawn there).
 - Drawings persist across reloads and app restarts.
 - Anchors are stored as `(time, price)`, so they stay correctly placed when you zoom, pan, or change timeframe.
+- Per-drawing color, width and lock state persist alongside the geometry.
 
 ---
 
@@ -627,7 +648,12 @@ The whole app is driven by user prefs that persist between sessions. Here's what
 | Drawing tool active | Pencil → palette | Cursor / Trend / Fib / Channel / etc. |
 | Continuous Drawing | Drawing palette | Keep the tool active after each shape. |
 | Magnet Mode | Drawing palette | Snap anchors to OHLC values. |
-| Hide / Lock / Erase All | Drawing palette | Visibility / lock / wipe. |
+| Hide / Lock / Erase All | Drawing palette | Visibility / lock / wipe (all drawings). |
+| Duplicate drawing | Selection bar | Clone the selected drawing with a small offset. |
+| Drawing color | Selection bar → Color | Recolor the selected drawing (8 swatches). |
+| Drawing line width | Selection bar → Width | Set line thickness for the selected drawing. |
+| Lock single drawing | Selection bar → Lock | Freeze just the selected drawing. |
+| Delete single drawing | Selection bar → Delete | Remove only the selected drawing. |
 | Last Traded Price line | Chart Settings → Chart Display | Show / hide the dashed price line. |
 | Grid | Chart Settings → Chart Display | Show / hide grid lines. |
 | Max Price / Min Price | Chart Settings → Chart Display | Show / hide swing-high/low markers. |

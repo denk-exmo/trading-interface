@@ -148,6 +148,7 @@ export function DrawingLayer({ symbol, getChart, getPriceSeries, getKlines }: Pr
     e.stopPropagation();
     e.preventDefault();
     setSelected(d.id);
+    if (d.locked) return; // selectable but not draggable
     const startAnchor = toAnchor({ x: e.clientX, y: e.clientY });
     if (!startAnchor) return;
     dragRef.current = {
@@ -245,7 +246,7 @@ export function DrawingLayer({ symbol, getChart, getPriceSeries, getKlines }: Pr
           })}
 
           {/* handles for selected drawing */}
-          {selectedDrawing && selectedPts && activeTool === 'cursor' && !lock && (
+          {selectedDrawing && selectedPts && activeTool === 'cursor' && !lock && !selectedDrawing.locked && (
             <g>
               {selectedPts.map((pt, idx) => (
                 <g key={idx} style={{ pointerEvents: 'auto', cursor: 'grab' }}

@@ -20,6 +20,8 @@ interface DrawingsState {
   clearAll: (symbol: string) => void;
   setSelected: (id: string | null) => void;
   updateAnchors: (symbol: string, id: string, anchors: Anchor[]) => void;
+  updateDrawing: (symbol: string, id: string, patch: Partial<Drawing>) => void;
+  duplicateDrawing: (symbol: string, id: string) => void;
   setMagnet: (b: boolean) => void;
   setLock: (b: boolean) => void;
   setHidden: (b: boolean) => void;
@@ -62,6 +64,33 @@ export const useDrawingsStore = create<DrawingsState>()(
             [symbol]: (s.drawings[symbol] ?? []).map((d) => (d.id === id ? { ...d, anchors } : d)),
           },
         })),
+      updateDrawing: (symbol, id, patch) =>
+        set((s) => ({
+          drawings: {
+            ...s.drawings,
+            [symbol]: (s.drawings[symbol] ?? []).map((d) => (d.id === id ? { ...d, ...patch } : d)),
+          },
+        })),
+      duplicateDrawing: (symbol, id) =>
+        set((s) => {
+          const list = s.drawings[symbol] ?? [];
+          const src = list.find((d) => d.id === id);
+          if (!src) return s;
+          // offset duplicate by ~3% of price range so it's visible
+          const prices = src.anchors.map((a) => a.price);
+          const range = Math.max(...prices) - Math.min(...prices);
+          const dp = range > 0 ? range * 0.05 : prices[0] * 0.005;
+          const copy: Drawing = {
+            ...src,
+            id: `d${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+            anchors: src.anchors.map((a) => ({ time: a.time, price: a.price + dp })),
+            createdAt: Date.now(),
+          };
+          return {
+            drawings: { ...s.drawings, [symbol]: [...list, copy] },
+            selectedId: copy.id,
+          };
+        }),
       setMagnet: (b) => set({ magnet: b }),
       setLock: (b) => set({ lock: b }),
       setHidden: (b) => set({ hidden: b }),

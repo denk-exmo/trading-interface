@@ -17,6 +17,7 @@ export interface DrawingBase {
   anchors: Anchor[];
   color: string;
   width?: number;
+  locked?: boolean;
   createdAt: number;
 }
 
