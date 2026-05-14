@@ -34,6 +34,9 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const priceSeriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
+  // Invisible OHLC mirror used in 'middle' scale mode so the opposite axis
+  // auto-fits to the same price range as the visible series.
+  const ghostMirrorRef = useRef<ISeriesApi<'Bar'> | null>(null);
   const klinesRef = useRef<Kline[]>([]);
   const wsUnsubRef = useRef<(() => void) | null>(null);
   const indicatorsRef = useRef<Partial<Record<IndicatorId, ReturnType<(typeof BUILDERS)[IndicatorId]>>>>({});
@@ -80,6 +83,8 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       leftPriceScale: {
         visible: scalePosition === 'left' || scalePosition === 'middle',
         borderVisible: false,
+        scaleMargins: { top: 0.05, bottom: 0.1 },
+        mode: scaleLog ? 1 : 0,
       },
       timeScale: {
         rightOffset: 6,
@@ -130,18 +135,21 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       chart.remove();
       chartRef.current = null;
       priceSeriesRef.current = null;
+      ghostMirrorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // helper: build the price series in the right type
   function makePriceSeries(chart: IChartApi): ISeriesApi<SeriesType> {
-    const lastValueOpts = { lastValueVisible: showLast, priceLineVisible: showLast };
+    // 'left' anchors the series to the left axis; 'middle' and 'right' keep it on the right.
+    const priceScaleId = scalePosition === 'left' ? 'left' : 'right';
+    const baseOpts = { lastValueVisible: showLast, priceLineVisible: showLast, priceScaleId };
     if (chartType === 'bar') {
-      return chart.addSeries(BarSeries, { upColor: bullColor, downColor: bearColor, openVisible: true, ...lastValueOpts });
+      return chart.addSeries(BarSeries, { upColor: bullColor, downColor: bearColor, openVisible: true, ...baseOpts });
     }
     if (chartType === 'line') {
-      return chart.addSeries(LineSeries, { color: bullColor, lineWidth: 2 as any, ...lastValueOpts });
+      return chart.addSeries(LineSeries, { color: bullColor, lineWidth: 2 as any, ...baseOpts });
     }
     if (chartType === 'area') {
       return chart.addSeries(AreaSeries, {
@@ -149,7 +157,7 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
         bottomColor: 'rgba(38,161,123,0)',
         lineColor: bullColor,
         lineWidth: 2 as any,
-        ...lastValueOpts,
+        ...baseOpts,
       });
     }
     return chart.addSeries(CandlestickSeries, {
@@ -158,11 +166,12 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       borderVisible: false,
       wickUpColor: bullColor,
       wickDownColor: bearColor,
-      ...lastValueOpts,
+      ...baseOpts,
     });
   }
 
-  // chart-type swap (don't recreate chart).
+  // Chart-type / color swap: needs a fresh series. Scale-side changes do NOT
+  // recreate the series — see the dedicated effect below.
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
@@ -175,6 +184,41 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
     if (klinesRef.current.length) feedPriceSeries(ps);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartType, bullColor, bearColor]);
+
+  // Scale-side swap: rebinds the existing series to the left/right scale via
+  // applyOptions (canonical v5 API — no re-feed needed). The ghost mirror is
+  // only needed for 'middle' so the opposite axis also shows tick labels.
+  useEffect(() => {
+    const chart = chartRef.current;
+    const ps = priceSeriesRef.current;
+    if (!chart || !ps) return;
+    ps.applyOptions({ priceScaleId: scalePosition === 'left' ? 'left' : 'right' } as any);
+    if (scalePosition === 'middle') {
+      if (!ghostMirrorRef.current) {
+        // Transparent OHLC bars: the left price scale auto-fits to the full
+        // high/low range, matching what the visible candle/bar series shows
+        // on the right.
+        ghostMirrorRef.current = chart.addSeries(BarSeries, {
+          priceScaleId: 'left',
+          upColor: 'rgba(0,0,0,0)',
+          downColor: 'rgba(0,0,0,0)',
+          openVisible: false,
+          lastValueVisible: false,
+          priceLineVisible: false,
+        });
+        if (klinesRef.current.length) {
+          ghostMirrorRef.current.setData(
+            klinesRef.current.map((x) => ({
+              time: x.time as Time, open: x.open, high: x.high, low: x.low, close: x.close,
+            })) as any,
+          );
+        }
+      }
+    } else if (ghostMirrorRef.current) {
+      chart.removeSeries(ghostMirrorRef.current);
+      ghostMirrorRef.current = null;
+    }
+  }, [scalePosition]);
 
   // Toggle the dashed last-price line + axis tag without rebuilding the series.
   useEffect(() => {
@@ -198,6 +242,7 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       },
       leftPriceScale: {
         visible: scalePosition === 'left' || scalePosition === 'middle',
+        mode: scaleLog ? 1 : 0,
       },
     });
   }, [showGrid, scalePosition, scaleLog]);
@@ -208,6 +253,14 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
       s.setData(k.map((x) => ({ time: x.time as Time, open: x.open, high: x.high, low: x.low, close: x.close })) as any);
     } else if (chartType === 'line' || chartType === 'area') {
       s.setData(k.map((x) => ({ time: x.time as Time, value: x.close })) as any);
+    }
+    const ghost = ghostMirrorRef.current;
+    if (ghost) {
+      ghost.setData(
+        k.map((x) => ({
+          time: x.time as Time, open: x.open, high: x.high, low: x.low, close: x.close,
+        })) as any,
+      );
     }
   }
 
@@ -244,6 +297,12 @@ export function TradingChart({ symbol, interval, onCrosshair }: TradingChartProp
           } else {
             s.update({ time: k.time as Time, value: k.close } as any);
           }
+        }
+        const ghost = ghostMirrorRef.current;
+        if (ghost) {
+          ghost.update({
+            time: k.time as Time, open: k.open, high: k.high, low: k.low, close: k.close,
+          } as any);
         }
         // refresh last bar in indicators
         Object.values(indicatorsRef.current).forEach((inst) => inst?.update(arr));
